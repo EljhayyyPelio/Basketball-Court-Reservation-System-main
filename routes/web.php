@@ -8,7 +8,9 @@ use App\Http\Controllers\Owner\CourtController as OwnerCourtController;
 use App\Http\Controllers\Owner\DashboardController as OwnerDashboardController;
 use App\Http\Controllers\Owner\GymController as OwnerGymController;
 use App\Http\Controllers\Owner\ReservationController as OwnerReservationController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +31,12 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Notifications (bell icon) and e-receipts
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.readAll');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::get('/reservations/{reservation}/receipt', [ReceiptController::class, 'show'])->name('reservations.receipt');
 
     // Every logged-in user (client, owner, admin) can edit their own profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

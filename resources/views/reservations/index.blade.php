@@ -33,6 +33,9 @@
             </td>
             <td><span class="badge text-bg-{{ $r->status_badge }}">{{ ucfirst($r->status) }}</span></td>
             <td class="text-end">
+                @if($r->status === 'approved')
+                    <a href="{{ route('reservations.receipt', $r) }}" class="btn btn-outline-brand btn-sm mb-1"><i class="bi bi-receipt"></i> E-receipt</a>
+                @endif
                 @if(in_array($r->status, ['pending', 'approved']))
                     <form method="POST" action="{{ route('reservations.cancel', $r) }}" onsubmit="return confirm('Cancel this reservation?')">
                         @csrf @method('PATCH')

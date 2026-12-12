@@ -50,6 +50,13 @@
 
         .sticky-card { position: sticky; top: 90px; }
         footer { color: var(--muted); font-size: .9rem; }
+
+        @@media print {
+            .app-nav, footer, .no-print, .alert { display: none !important; }
+            body { background: #fff !important; }
+            main.container { max-width: 100% !important; padding: 0 !important; }
+            .card { box-shadow: none !important; border: 1px solid #dee2e6 !important; }
+        }
     </style>
 </head>
 <body class="d-flex flex-column min-vh-100">
@@ -81,6 +88,47 @@
             </ul>
             <ul class="navbar-nav align-items-lg-center gap-lg-2">
                 @auth
+                    @php
+                        $unreadCount = auth()->user()->unreadNotifications()->count();
+                        $latestNotifications = auth()->user()->notifications()->limit(5)->get();
+                    @endphp
+                    <li class="nav-item dropdown">
+                        <a class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown" aria-label="Notifications">
+                            <i class="bi bi-bell fs-5"></i>
+                            @if($unreadCount > 0)
+                                <span class="position-absolute badge rounded-pill bg-danger" style="top: 2px; right: 0; font-size: .65rem;">{{ $unreadCount > 9 ? '9+' : $unreadCount }}</span>
+                            @endif
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-0" style="width: 350px; max-width: 92vw;">
+                            <li class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                                <strong>Notifications</strong>
+                                @if($unreadCount > 0)
+                                    <form method="POST" action="{{ route('notifications.readAll') }}">
+                                        @csrf
+                                        <button class="btn btn-link btn-sm p-0">Mark all as read</button>
+                                    </form>
+                                @endif
+                            </li>
+                            @forelse($latestNotifications as $n)
+                                <li>
+                                    <form method="POST" action="{{ route('notifications.read', $n->id) }}">
+                                        @csrf
+                                        <button class="dropdown-item d-flex gap-2 py-2 {{ $n->read_at ? '' : 'bg-warning-subtle' }}" style="white-space: normal;">
+                                            <i class="bi bi-{{ $n->data['icon'] ?? 'bell' }} text-brand mt-1"></i>
+                                            <span>
+                                                <span class="d-block fw-semibold small">{{ $n->data['title'] ?? 'Notification' }}</span>
+                                                <span class="d-block small text-muted">{{ \Illuminate\Support\Str::limit($n->data['message'] ?? '', 80) }}</span>
+                                                <span class="d-block text-muted" style="font-size: .72rem;">{{ $n->created_at->diffForHumans() }}</span>
+                                            </span>
+                                        </button>
+                                    </form>
+                                </li>
+                            @empty
+                                <li class="px-3 py-4 text-center text-muted small">No notifications yet.</li>
+                            @endforelse
+                            <li class="border-top text-center"><a class="dropdown-item small py-2" href="{{ route('notifications.index') }}">View all notifications</a></li>
+                        </ul>
+                    </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
                             @include('partials.avatar', ['user' => auth()->user(), 'size' => 32])

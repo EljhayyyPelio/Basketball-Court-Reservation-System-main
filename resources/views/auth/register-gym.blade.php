@@ -42,10 +42,16 @@
                     <input type="text" name="gym_name" value="{{ old('gym_name') }}" class="form-control @error('gym_name') is-invalid @enderror" placeholder="Example: Barangay 42-A Covered Court" required>
                     @error('gym_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Address</label>
-                    <input type="text" name="address" value="{{ old('address') }}" class="form-control @error('address') is-invalid @enderror" required>
-                    @error('address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Barangay (Tacloban City)</label>
+                        @include('partials.barangay-select', ['selected' => old('barangay')])
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Street / landmark</label>
+                        <input type="text" name="address" value="{{ old('address') }}" class="form-control @error('address') is-invalid @enderror" placeholder="Example: Rizal Avenue Extension" required>
+                        @error('address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Contact number (optional)</label>

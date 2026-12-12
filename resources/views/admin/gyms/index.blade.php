@@ -20,7 +20,7 @@
         <tr>
             <td>{{ $g->name }}</td>
             <td>{{ $g->owner->name }}<br><small class="text-muted">{{ $g->owner->email }}</small></td>
-            <td>{{ $g->address }}</td>
+            <td>{{ $g->address }}<br><small class="text-muted">{{ $g->barangay }}</small></td>
             <td>{{ $g->courts_count }}</td>
             <td><span class="badge text-bg-{{ $g->status_badge }}">{{ ucfirst($g->status) }}</span></td>
             <td class="text-end">

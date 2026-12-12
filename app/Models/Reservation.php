@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,7 +23,7 @@ class Reservation extends Model
     protected $fillable = [
         'user_id', 'court_id', 'date', 'start_time', 'end_time',
         'total_price', 'status', 'notes',
-        'payment_method', 'payment_status', 'payment_reference', 'paid_at',
+        'payment_method', 'payment_status', 'payment_reference', 'paid_at', 'approved_at',
     ];
 
     protected function casts(): array
@@ -31,6 +32,7 @@ class Reservation extends Model
             'date' => 'date',
             'total_price' => 'decimal:2',
             'paid_at' => 'datetime',
+            'approved_at' => 'datetime',
         ];
     }
 
@@ -73,6 +75,18 @@ class Reservation extends Model
             self::REJECTED => 'danger',
             default => 'secondary',
         };
+    }
+
+    /** Receipt number, for example CR-20261214-00012 */
+    public function getReceiptNumberAttribute(): string
+    {
+        return sprintf('CR-%s-%05d', $this->created_at->format('Ymd'), $this->id);
+    }
+
+    /** Number of booked hours */
+    public function getHoursAttribute(): float
+    {
+        return Carbon::parse($this->start_time)->diffInMinutes(Carbon::parse($this->end_time)) / 60;
     }
 
     public function getPaymentLabelAttribute(): string

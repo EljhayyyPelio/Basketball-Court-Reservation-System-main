@@ -36,15 +36,20 @@ class ReservationController extends Controller
             'status' => ['required', Rule::in([Reservation::APPROVED, Reservation::REJECTED, Reservation::CANCELLED])],
         ]);
 
-        $reservation->update($data);
+        $approved = $data['status'] === Reservation::APPROVED;
+
+        $reservation->update($data + ($approved ? ['approved_at' => now()] : []));
         $reservation->load('court.gym', 'user');
 
+        // The customer gets an email and a bell notification. When approved it links to the e-receipt.
         Notifier::send($reservation->user, new ReservationAlert(
             $reservation,
             'Your reservation was ' . $data['status'],
-            $gym->name . ' marked your reservation as ' . $data['status'] . '.',
-            route('reservations.index'),
-            'View my reservations'
+            $approved
+                ? $gym->name . ' approved your reservation. Your e-receipt is ready.'
+                : $gym->name . ' marked your reservation as ' . $data['status'] . '.',
+            $approved ? route('reservations.receipt', $reservation) : route('reservations.index'),
+            $approved ? 'View e-receipt' : 'View my reservations'
         ));
 
         return back()->with('success', 'Reservation marked as ' . $data['status'] . '.');
@@ -71,13 +76,14 @@ class ReservationController extends Controller
 
         if ($reservation->is_paid) {
             $reservation->load('court.gym', 'user');
+            $hasReceipt = $reservation->status === Reservation::APPROVED;
 
             Notifier::send($reservation->user, new ReservationAlert(
                 $reservation,
                 'Payment received',
                 $gym->name . ' confirmed your payment. Thank you!',
-                route('reservations.index'),
-                'View my reservations'
+                $hasReceipt ? route('reservations.receipt', $reservation) : route('reservations.index'),
+                $hasReceipt ? 'View e-receipt' : 'View my reservations'
             ));
         }
 

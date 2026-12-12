@@ -6,9 +6,11 @@ use App\Models\Gym;
 use App\Models\User;
 use App\Notifications\GymAlert;
 use App\Support\Notifier;
+use App\Support\TaclobanBarangays;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
@@ -77,6 +79,7 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'gym_name' => ['required', 'string', 'max:255'],
             'address' => ['required', 'string', 'max:255'],
+            'barangay' => ['required', Rule::in(TaclobanBarangays::all())],
             'contact_number' => ['nullable', 'string', 'max:50'],
             'description' => ['nullable', 'string', 'max:2000'],
             'opening_time' => ['required', 'date_format:H:i'],
@@ -94,6 +97,7 @@ class AuthController extends Controller
             $user->gym()->create([
                 'name' => $data['gym_name'],
                 'address' => $data['address'],
+                'barangay' => $data['barangay'],
                 'contact_number' => $data['contact_number'] ?? null,
                 'description' => $data['description'] ?? null,
                 'opening_time' => $data['opening_time'],

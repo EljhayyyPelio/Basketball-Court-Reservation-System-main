@@ -12,10 +12,22 @@
                 <input type="text" name="name" value="{{ old('name', $gym->name) }}" class="form-control @error('name') is-invalid @enderror" required>
                 @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Barangay (Tacloban City)</label>
+                    @include('partials.barangay-select', ['selected' => old('barangay', $gym->barangay)])
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Street / landmark</label>
+                    <input type="text" name="address" value="{{ old('address', $gym->address) }}" class="form-control @error('address') is-invalid @enderror" required>
+                    @error('address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+            </div>
             <div class="mb-3">
-                <label class="form-label">Address</label>
-                <input type="text" name="address" value="{{ old('address', $gym->address) }}" class="form-control @error('address') is-invalid @enderror" required>
-                @error('address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                <label class="form-label">Map pin (optional)</label>
+                <input type="text" name="map_coordinates" value="{{ old('map_coordinates', $gym->latitude !== null ? $gym->latitude . ', ' . $gym->longitude : '') }}" class="form-control @error('map_coordinates') is-invalid @enderror" placeholder="11.2050993, 124.9994990">
+                @error('map_coordinates') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                <div class="form-text">For an exact pin: open Google Maps, right-click your covered court, click the numbers at the top of the menu to copy them, and paste here. Leave empty to use your address.</div>
             </div>
             <div class="mb-3">
                 <label class="form-label">Contact number</label>

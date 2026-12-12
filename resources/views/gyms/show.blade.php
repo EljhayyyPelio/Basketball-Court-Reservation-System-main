@@ -9,6 +9,7 @@
         <div class="col-md-7">
             <div class="card-body p-4">
                 <h3 class="mb-3">{{ $gym->name }}</h3>
+                @if($gym->barangay)<div class="mb-2"><i class="bi bi-pin-map text-brand"></i> {{ $gym->barangay }}</div>@endif
                 <div class="mb-2"><i class="bi bi-geo-alt-fill text-brand"></i> {{ $gym->address }}</div>
                 <div class="mb-2"><i class="bi bi-clock text-brand"></i> Open {{ $gym->opening_time }} – {{ $gym->closing_time }}</div>
                 @if($gym->contact_number)<div class="mb-2"><i class="bi bi-telephone text-brand"></i> {{ $gym->contact_number }}</div>@endif
@@ -21,6 +22,20 @@
             </div>
         </div>
     </div>
+</div>
+
+<div class="card overflow-hidden mb-5">
+    <div class="card-body p-4 pb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <h4 class="section-title mb-1"><i class="bi bi-map text-brand"></i> Location</h4>
+            <div class="text-muted small">{{ $gym->address }}{{ $gym->barangay ? ', ' . $gym->barangay : '' }}, Tacloban City</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ $gym->map_directions_url }}" target="_blank" rel="noopener" class="btn btn-brand btn-sm"><i class="bi bi-sign-turn-right"></i> Get directions</a>
+            <a href="{{ $gym->map_open_url }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-up-right"></i> Open in Google Maps</a>
+        </div>
+    </div>
+    <iframe src="{{ $gym->map_embed_url }}" width="100%" height="340" style="border: 0; display: block;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map of {{ $gym->name }}"></iframe>
 </div>
 
 <h4 class="section-title mb-3">Choose a court</h4>
